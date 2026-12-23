@@ -24,9 +24,10 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+import threading
 import time
-import urllib.error
-import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -83,48 +84,102 @@ def fill_all(obj, values):
 # Network
 # --------------------------------------------------------------------------
 
-def http_get(url, timeout, first_byte_only=True, max_bytes=2_000_000):
-    """One request. Returns dict(ok, code, size, body, error)."""
-    headers = {"User-Agent": USER_AGENT}
-    if first_byte_only:
-        # A ranged GET works on presigned S3/figshare links, where HEAD is refused.
-        headers["Range"] = "bytes=0-0"
-    req = urllib.request.Request(url, headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            code = resp.status
-            size = None
-            crange = resp.headers.get("Content-Range", "")
-            m = re.search(r"/(\d+)$", crange)
-            if m:
-                size = int(m.group(1))
-            elif code == 200 and resp.headers.get("Content-Length"):
-                size = int(resp.headers["Content-Length"])
-            body = resp.read(1 if first_byte_only else max_bytes)
-            return {"ok": code in (200, 206), "code": code, "size": size,
-                    "body": body, "error": None}
-    except urllib.error.HTTPError as e:
-        if e.code == 416:  # range not satisfiable: the file exists but is empty
-            return {"ok": True, "code": 416, "size": 0, "body": b"", "error": None}
-        return {"ok": False, "code": e.code, "size": None, "body": b"",
-                "error": f"HTTP {e.code} {e.reason}"}
-    except Exception as e:  # timeouts, DNS, TLS, connection resets
-        reason = getattr(e, "reason", e)
-        return {"ok": False, "code": None, "size": None, "body": b"",
-                "error": f"{type(e).__name__}: {reason}"}
+CURL_ERRORS = {6: "could not resolve host", 7: "could not connect", 28: "timed out",
+               35: "TLS handshake failed", 52: "empty reply", 56: "connection reset",
+               60: "TLS certificate problem"}
+RETRY_CODES = {None, 408, 425, 429, 500, 502, 503, 504}
+_local = threading.local()  # per-thread log and deadline
+
+
+def log(msg):
+    getattr(_local, "lines", []).append(msg)
+
+
+def http_get(url, timeout, first_byte_only=True, max_bytes=5_000_000):
+    """One request through curl, which enforces a hard total time limit.
+
+    Returns dict(ok, code, size, body, error, seconds).
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        hdr, body_path = os.path.join(tmp, "h"), os.path.join(tmp, "b")
+        cmd = ["curl", "-sS", "-L", "--max-redirs", "10",
+               "--max-time", str(timeout), "--connect-timeout", str(min(15, timeout)),
+               "-A", USER_AGENT, "-D", hdr, "-o", body_path, "-w", "%{http_code}"]
+        if first_byte_only:
+            # A ranged GET works on presigned S3/figshare links, where HEAD is refused.
+            # --max-filesize stops a server that ignores the range from sending the
+            # whole file: curl aborts as soon as it sees the size.
+            cmd += ["-r", "0-0", "--max-filesize", "1048576"]
+        else:
+            cmd += ["--max-filesize", str(max_bytes)]
+        start = time.monotonic()
+        try:
+            proc = subprocess.run(cmd + [url], capture_output=True, text=True, timeout=timeout + 15)
+            exit_code, out = proc.returncode, proc.stdout.strip()
+        except subprocess.TimeoutExpired:
+            exit_code, out = 28, ""
+        seconds = time.monotonic() - start
+        code = int(out) if out.isdigit() and out != "000" else None
+        headers = {}
+        if os.path.exists(hdr):
+            blocks = [b for b in open(hdr, errors="replace").read().replace("\r", "").split("\n\n") if b.strip()]
+            if blocks:
+                for line in blocks[-1].splitlines()[1:]:
+                    if ":" in line:
+                        k, v = line.split(":", 1)
+                        headers[k.strip().lower()] = v.strip()
+        body = open(body_path, "rb").read(max_bytes) if os.path.exists(body_path) else b""
+
+    size = None
+    m = re.search(r"/(\d+)$", headers.get("content-range", ""))
+    if m:
+        size = int(m.group(1))
+    elif code == 200 and headers.get("content-length", "").isdigit():
+        size = int(headers["content-length"])
+
+    if code == 416:  # range not satisfiable: the file exists but is empty
+        return {"ok": True, "code": 416, "size": 0, "body": b"", "error": None, "seconds": seconds}
+    if code in (200, 206) and exit_code in (0, 63):  # 63: stopped early by --max-filesize
+        return {"ok": True, "code": code, "size": size, "body": body, "error": None, "seconds": seconds}
+    if code and code >= 400:
+        error = f"HTTP {code}"
+    elif exit_code:
+        error = CURL_ERRORS.get(exit_code, f"curl error {exit_code}")
+        if exit_code == 28:
+            error += f" after {timeout}s"
+    else:
+        error = f"unexpected HTTP {code}"
+    return {"ok": False, "code": code, "size": None, "body": b"", "error": error, "seconds": seconds}
 
 
 def fetch(url, settings, first_byte_only=True):
-    """Retry a request; return the last result plus how many tries it took."""
+    """Retry a request; return the last result plus how many tries it took.
+
+    Only timeouts, connection failures and 5xx/429 answers are retried: a 404
+    will not change in a minute. Nothing is tried once the database's time
+    limit has passed.
+    """
     attempts = settings.get("attempts", 3)
-    waits = settings.get("retry_wait", [15, 60])
+    waits = settings.get("retry_wait", [10, 30])
+    deadline = getattr(_local, "deadline", float("inf"))
+    res = {"ok": False, "code": None, "size": None, "body": b"", "seconds": 0,
+           "error": "not checked: this database hit its time limit"}
+    tries = 0
     for i in range(attempts):
-        res = http_get(url, settings.get("timeout", 60), first_byte_only)
-        res["tries"] = i + 1
-        if res["ok"]:
-            return res
-        if i < attempts - 1:
-            time.sleep(waits[min(i, len(waits) - 1)])
+        if time.monotonic() >= deadline:
+            break
+        res = http_get(url, settings.get("timeout", 30), first_byte_only)
+        tries = i + 1
+        if res["ok"] or res["code"] not in RETRY_CODES:
+            break
+        wait = waits[min(i, len(waits) - 1)]
+        if i < attempts - 1 and time.monotonic() + wait < deadline:
+            time.sleep(wait)
+    res["tries"] = tries
+    state = f"ok {res['code']}" if res["ok"] else f"FAIL {res['error']}"
+    size = f", {human(res['size'])}" if res.get("size") else ""
+    log(f"  {state}{size} in {res['seconds']:.1f}s"
+        f"{f' (try {tries})' if tries > 1 else ''}  {short(url)}")
     return res
 
 
@@ -244,8 +299,29 @@ def check_latest(latest, settings):
     return None
 
 
+def run_check(db, settings, state, today):
+    """Check one database in a worker thread; return (result, log lines)."""
+    _local.lines = []
+    _local.deadline = time.monotonic() + settings.get("db_time_limit", 300)
+    start = time.monotonic()
+    try:
+        result = check_database(db, settings, state, today)
+    except Exception as e:  # a bug in one check must not stop the others
+        result = error_result(db, f"check crashed: {type(e).__name__}: {e}")
+    lines = [f"{EMOJI[result['status']]} {db['id']} ({time.monotonic() - start:.0f}s): "
+             f"{result['message']}"] + _local.lines
+    return result, lines
+
+
+def error_result(db, problem):
+    return {"id": db["id"], "name": db["name"], "module": db.get("module", ""),
+            "status": AMBER, "message": "check error", "problems": [problem],
+            "notes": [], "latest": None, "size": None, "down_since": None,
+            "last_ok": None, "urls": []}
+
+
 def check_database(db, settings, state, today):
-    prev = state.setdefault(db["id"], {})
+    prev = state[db["id"]]
     sizes = prev.setdefault("sizes", {})
     notes, problems, worst = [], [], GREEN
     total_size = 0
@@ -329,6 +405,11 @@ def check_database(db, settings, state, today):
         "down_since": prev.get("down_since"), "last_ok": prev.get("last_ok"),
         "urls": checked_urls,
     }
+
+
+def futures_in_completion_order(futures):
+    from concurrent.futures import as_completed
+    return as_completed(futures)
 
 
 def worst_of(results):
@@ -545,21 +626,24 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     today = now.date().isoformat()
 
-    results = []
+    jobs, results_by_id = [], {}
     for db in spec["databases"]:
         if args.only and db["id"] not in args.only.split(","):
             continue
+        state.setdefault(db["id"], {})
         try:
-            db = fill_all(db, values)
+            jobs.append(fill_all(db, values))
         except KeyError as e:
-            results.append({"id": db["id"], "name": db["name"], "module": db.get("module", ""),
-                            "status": AMBER, "message": "config error", "problems": [str(e)],
-                            "notes": [], "latest": None, "size": None, "down_since": None,
-                            "last_ok": None, "urls": []})
-            state.setdefault(db["id"], {})
-            continue
-        print(f"checking {db['id']} ...", flush=True)
-        results.append(check_database(db, settings, state, today))
+            results_by_id[db["id"]] = error_result(db, str(e))
+
+    # Databases are checked in parallel; each one's log is printed as it finishes.
+    with ThreadPoolExecutor(max_workers=settings.get("workers", 8)) as pool:
+        futures = [pool.submit(run_check, db, settings, state, today) for db in jobs]
+        for future in futures_in_completion_order(futures):
+            result, lines = future.result()
+            results_by_id[result["id"]] = result
+            print("\n".join(lines), flush=True)
+    results = [results_by_id[db["id"]] for db in spec["databases"] if db["id"] in results_by_id]
 
     monitored = [u for r in results for u in r["urls"]]
     unmonitored = find_unmonitored(args.opustaxa, monitored, spec.get("drift_ignore", []))

@@ -22,9 +22,11 @@ opustaxa:
   config: config/config.yaml
 
 settings:
-  attempts: 3          # tries per URL before calling it unreachable
-  retry_wait: [15, 60] # seconds to wait before the 2nd and 3rd tries
-  timeout: 60          # seconds per try
+  workers: 8           # databases checked at the same time
+  attempts: 3          # tries per URL; only timeouts, 5xx and 429 are retried
+  retry_wait: [10, 30] # seconds to wait before the 2nd and 3rd tries
+  timeout: 30          # hard limit per try, in seconds (connect + transfer)
+  db_time_limit: 300   # seconds one database may take in total
   red_after_days: 2    # consecutive failed days before amber turns red
 
 databases:
@@ -159,8 +161,8 @@ databases:
     name: geNomad database
     module: Virus and plasmid detection
     endpoints:
-      # geNomad picks the database matching its own version from releases.txt
-      - url: https://portal.nersc.gov/genomad/__data__/releases.txt
+      # geNomad picks the database matching its own version from
+      # https://portal.nersc.gov/genomad/__data__/releases.txt; this does the same
       - genomad_release: "{env:genomad}"   # the geNomad version pinned in OpusTaxa
 
   # ---------------------------------------------------------------- Services
