@@ -1,0 +1,195 @@
+# Databases and services that OpusTaxa downloads from.
+#
+# Values in {braces} are read from OpusTaxa's config/config.yaml on every run,
+# so when you change a pinned database there, this monitor follows it.
+#
+# Each database has one or more endpoints. All endpoints must work for the
+# light to be green. An endpoint written as `any_of:` lists mirrors: it passes
+# if at least one mirror works, and turns amber if some mirrors are down.
+#
+# Optional fields on an endpoint:
+#   expect_text: a string the response must contain (for APIs)
+#   zenodo: {record, file, md5}  also confirms the file and md5 on Zenodo
+#   changes_expected: true       the file is an unversioned "latest" link, so
+#                                a size change is noted, not flagged amber
+#
+# Optional `latest:` on a database reports when upstream has a newer release
+# than the one OpusTaxa pins. It never turns the light red.
+
+opustaxa:
+  repo: yenkaiC/OpusTaxa
+  branch: main
+  config: config/config.yaml
+
+settings:
+  attempts: 3          # tries per URL before calling it unreachable
+  retry_wait: [15, 60] # seconds to wait before the 2nd and 3rd tries
+  timeout: 60          # seconds per try
+  red_after_days: 2    # consecutive failed days before amber turns red
+
+databases:
+
+  # ---------------------------------------------------------------- Host removal
+  - id: nohuman
+    name: NoHuman HPRC.r2
+    module: Host removal
+    endpoints:
+      - url: https://ndownloader.figshare.com/files/59658306
+    latest:
+      type: toml_key
+      url: https://raw.githubusercontent.com/mbhall88/nohuman/main/config.toml
+      key: default_version
+      pinned: HPRC.r2
+
+  # -------------------------------------------------------- Taxonomic profiling
+  - id: metaphlan
+    name: MetaPhlAn {metaphlan_index}
+    module: Taxonomic profiling
+    endpoints:
+      - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/{metaphlan_index}.tar
+      - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/{metaphlan_index}.md5
+      - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/bowtie2_indexes/{metaphlan_index}_bt2.tar
+      - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/bowtie2_indexes/{metaphlan_index}_bt2.md5
+    latest:
+      type: text
+      url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/mpa_latest
+      pinned: "{metaphlan_index}"
+
+  - id: kraken2
+    name: Kraken2 PlusPF-16 (2025-10-15)
+    module: Taxonomic profiling
+    endpoints:
+      - url: https://genome-idx.s3.amazonaws.com/kraken/k2_pluspf_16_GB_20251015.tar.gz
+    latest:
+      type: s3_prefix
+      url: https://genome-idx.s3.amazonaws.com/?list-type=2&prefix=kraken/k2_pluspf_16_GB_
+      pinned: kraken/k2_pluspf_16_GB_20251015.tar.gz
+
+  - id: singlem
+    name: SingleM metapackage
+    module: Taxonomic profiling
+    endpoints:
+      - url: https://zenodo.org/records/{singlem_zenodo_record}/files/{singlem_metapackage}.tar.zst?download=1
+        zenodo:
+          record: "{singlem_zenodo_record}"
+          file: "{singlem_metapackage}.tar.zst"
+          md5: "{singlem_archive_md5}"
+    latest:
+      type: zenodo_latest
+      record: "{singlem_zenodo_record}"
+
+  - id: sylph
+    name: Sylph GTDB-R232 + taxonomy
+    module: Taxonomic profiling
+    endpoints:
+      - url: "{sylph_db_url}"
+      - url: https://zenodo.org/records/19646381/files/gtdb_r232_metadata.tsv.gz
+
+  - id: sylph_viral
+    name: Sylph UHGV (viral) + taxonomy
+    module: Taxonomic profiling
+    endpoints:
+      - url: "{sylph_viral_db_url}"
+      - url: https://zenodo.org/records/15670321/files/uhgv_default_metadata.tsv.gz
+
+  - id: sylph_strain
+    name: Sylph strain (GTDB 99%)
+    module: Taxonomic profiling
+    endpoints:
+      - url: "{sylph_strain_db_url}"
+        zenodo: {record: "21796878", file: "{sylph_strain_db_name}", md5: "{sylph_strain_db_md5}"}
+      - url: "{sylph_strain_tax_url}"
+        zenodo: {record: "21796878", file: "{sylph_strain_tax_name}", md5: "{sylph_strain_tax_md5}"}
+
+  # -------------------------------------------------------- Functional profiling
+  # humann_databases tries the Harvard URL (which redirects to Globus);
+  # OpusTaxa falls back to the direct Globus URL, so either one is enough.
+  - id: humann_chocophlan
+    name: HUMAnN ChocoPhlAn
+    module: Functional profiling
+    endpoints:
+      - any_of:
+          - http://huttenhower.sph.harvard.edu/humann_data/chocophlan/full_chocophlan.v201901_v31.tar.gz
+          - https://g-227ca.190ebd.75bc.data.globus.org/humann_data/chocophlan/full_chocophlan.v201901_v31.tar.gz
+
+  - id: humann_uniref
+    name: HUMAnN UniRef90
+    module: Functional profiling
+    endpoints:
+      - any_of:
+          - http://huttenhower.sph.harvard.edu/humann_data/uniprot/uniref_annotated/uniref90_annotated_v201901b_full.tar.gz
+          - https://g-227ca.190ebd.75bc.data.globus.org/humann_data/uniprot/uniref_annotated/uniref90_annotated_v201901b_full.tar.gz
+
+  - id: humann_utility
+    name: HUMAnN utility mapping
+    module: Functional profiling
+    endpoints:
+      - any_of:
+          - http://huttenhower.sph.harvard.edu/humann_data/full_mapping_v201901b.tar.gz
+          - https://g-227ca.190ebd.75bc.data.globus.org/humann_data/full_mapping_v201901b.tar.gz
+
+  # --------------------------------------------------------- Assembly modules
+  - id: card
+    name: CARD + WildCARD (latest)
+    module: Resistome (RGI)
+    endpoints:
+      - url: https://card.mcmaster.ca/latest/data
+        changes_expected: true
+      - url: https://card.mcmaster.ca/latest/variants
+        changes_expected: true
+
+  - id: antismash
+    name: antiSMASH 8.0.4 databases
+    module: Biosynthetic gene clusters
+    endpoints:
+      - url: https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.hmm.gz
+      - url: https://dl.secondarymetabolites.org/releases/clusterblast/clusterblast_4.0.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/knownclusterblast/kcb_4.0.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/clustercompare/cc_mibig_4.0.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/comparippson/asdb_4.0.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/comparippson/mibig_4.0.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/mite/mite_1.3.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/resfams/Resfams.hmm.gz
+      - url: https://dl.secondarymetabolites.org/releases/tigrfam/TIGRFam.hmm.gz
+      - url: https://dl.secondarymetabolites.org/releases/stachelhaus/1.1/signatures.tsv.xz
+      - url: https://dl.secondarymetabolites.org/releases/nrps_svm/2.0/models.tar.xz
+      - url: https://dl.secondarymetabolites.org/releases/transATor/transATor_2023.02.23.tar.xz
+
+  - id: genomad
+    name: geNomad database
+    module: Virus and plasmid detection
+    endpoints:
+      # geNomad picks the database matching its own version from releases.txt
+      - url: https://portal.nersc.gov/genomad/__data__/releases.txt
+      - genomad_release: "{env:genomad}"   # the geNomad version pinned in OpusTaxa
+
+  # ---------------------------------------------------------------- Services
+  - id: ena
+    name: ENA file report API
+    module: SRA download (validation)
+    endpoints:
+      - url: https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR15852922&result=read_run&fields=run_accession,fastq_ftp
+        expect_text: SRR15852922
+
+  - id: ncbi_sra
+    name: NCBI SRA (E-utilities)
+    module: SRA download
+    endpoints:
+      - url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=sra&term=SRR15852922
+        expect_text: "<Count>1</Count>"
+
+  - id: ncbi_datasets
+    name: NCBI Datasets API
+    module: Custom host depletion
+    endpoints:
+      - url: https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000001405.40/dataset_report
+        expect_text: GCF_000001405.40
+
+# URLs found in OpusTaxa that this monitor deliberately skips (documentation
+# links, partial URLs). Anything else in OpusTaxa's rules or config that is not
+# monitored above is listed under "Not monitored" in the README.
+drift_ignore:
+  - https://benlangmead.github.io/aws-indexes/k2
+  - https://github.com/
+  - https://zenodo.org/records/5739611
+  - https://www.ebi.ac.uk/ena/portal/api/filereport
