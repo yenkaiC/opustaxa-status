@@ -317,7 +317,7 @@ def error_result(db, problem):
     return {"id": db["id"], "name": db["name"], "module": db.get("module", ""),
             "status": AMBER, "message": "check error", "problems": [problem],
             "notes": [], "latest": None, "size": None, "down_since": None,
-            "last_ok": None, "urls": []}
+            "last_ok": None, "urls": [], "installed": db.get("installed")}
 
 
 def check_database(db, settings, state, today):
@@ -402,6 +402,7 @@ def check_database(db, settings, state, today):
         "status": worst, "message": message,
         "problems": [r for _, r in problems], "notes": notes,
         "latest": latest_note, "size": total_size or None,
+        "installed": db.get("installed"),
         "down_since": prev.get("down_since"), "last_ok": prev.get("last_ok"),
         "urls": checked_urls,
     }
@@ -482,7 +483,7 @@ def render_table(results, unmonitored, now, versions):
              f"[run history](../../actions/workflows/check-databases.yml)_", ""]
     up = sum(r["status"] == GREEN for r in results)
     lines += [f"**{up} of {len(results)} online**", "",
-              "| | Database | Used for | Size | Details |", "|---|---|---|---|---|"]
+              "| | Database | Used for | Download | Installed | Details |", "|---|---|---|---|---|---|"]
     for r in results:
         details = []
         if r["status"] == RED and r["down_since"]:
@@ -492,9 +493,12 @@ def render_table(results, unmonitored, now, versions):
             details.append("ℹ️ " + r["latest"])
         details += ["ℹ️ " + n for n in r["notes"] if "new upstream release" in n]
         cell = "<br>".join(escape(d) for d in details) or ""
+        download = human(r["size"]) if r["size"] and r["size"] > 1_000_000 else "—"
         lines.append(f"| {EMOJI[r['status']]} | {escape(r['name'])} | {escape(r['module'])} "
-                     f"| {human(r['size']) if r['size'] else '—'} | {cell} |")
-    lines += ["", "🟢 online · 🟠 unreachable today, a mirror down, or the file changed upstream · "
+                     f"| {download} | {r.get('installed') or '—'} | {cell} |")
+    lines += ["", "Download is the compressed size the server reports today; Installed is "
+              "the size on disk after unpacking and indexing.", "",
+              "🟢 online · 🟠 unreachable today, a mirror down, or the file changed upstream · "
               "🔴 offline two days running, or the md5 no longer matches"]
     if versions:
         lines += ["", "## Tool versions", "",

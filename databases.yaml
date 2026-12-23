@@ -13,6 +13,9 @@
 #   changes_expected: true       the file is an unversioned "latest" link, so
 #                                a size change is noted, not flagged amber
 #
+# `installed:` is the size on disk after OpusTaxa has unpacked and indexed the
+# download (du -sh on a working copy). The download size is measured live.
+#
 # Optional `latest:` on a database reports when upstream has a newer release
 # than the one OpusTaxa pins. It never turns the light red.
 
@@ -35,6 +38,7 @@ databases:
   - id: nohuman
     name: NoHuman HPRC.r2
     module: Host removal
+    installed: 5.9 GB
     endpoints:
       - url: https://ndownloader.figshare.com/files/59658306
     latest:
@@ -47,6 +51,7 @@ databases:
   - id: metaphlan
     name: MetaPhlAn {metaphlan_index}
     module: Taxonomic profiling
+    installed: 34 GB
     endpoints:
       - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/{metaphlan_index}.tar
       - url: http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/{metaphlan_index}.md5
@@ -60,6 +65,7 @@ databases:
   - id: kraken2
     name: Kraken2 PlusPF-16 (2025-10-15)
     module: Taxonomic profiling
+    installed: 16 GB
     endpoints:
       - url: https://genome-idx.s3.amazonaws.com/kraken/k2_pluspf_16_GB_20251015.tar.gz
     latest:
@@ -70,6 +76,7 @@ databases:
   - id: singlem
     name: SingleM metapackage
     module: Taxonomic profiling
+    installed: 11 GB
     endpoints:
       - url: https://zenodo.org/records/{singlem_zenodo_record}/files/{singlem_metapackage}.tar.zst?download=1
         zenodo:
@@ -83,6 +90,7 @@ databases:
   - id: sylph
     name: Sylph GTDB-R232 + taxonomy
     module: Taxonomic profiling
+    installed: 25 GB
     endpoints:
       - url: "{sylph_db_url}"
       - url: https://zenodo.org/records/19646381/files/gtdb_r232_metadata.tsv.gz
@@ -97,6 +105,7 @@ databases:
   - id: sylph_strain
     name: Sylph strain (GTDB 99%)
     module: Taxonomic profiling
+    installed: 27 GB
     endpoints:
       - url: "{sylph_strain_db_url}"
         zenodo: {record: "21796878", file: "{sylph_strain_db_name}", md5: "{sylph_strain_db_md5}"}
@@ -109,6 +118,7 @@ databases:
   - id: humann_chocophlan
     name: HUMAnN ChocoPhlAn
     module: Functional profiling
+    installed: 16 GB
     endpoints:
       - any_of:
           - http://huttenhower.sph.harvard.edu/humann_data/chocophlan/full_chocophlan.v201901_v31.tar.gz
@@ -117,6 +127,7 @@ databases:
   - id: humann_uniref
     name: HUMAnN UniRef90
     module: Functional profiling
+    installed: 34 GB
     endpoints:
       - any_of:
           - http://huttenhower.sph.harvard.edu/humann_data/uniprot/uniref_annotated/uniref90_annotated_v201901b_full.tar.gz
@@ -125,6 +136,7 @@ databases:
   - id: humann_utility
     name: HUMAnN utility mapping
     module: Functional profiling
+    installed: 2.6 GB
     endpoints:
       - any_of:
           - http://huttenhower.sph.harvard.edu/humann_data/full_mapping_v201901b.tar.gz
@@ -134,6 +146,7 @@ databases:
   - id: card
     name: CARD + WildCARD (latest)
     module: Resistome (RGI)
+    installed: 16 GB
     endpoints:
       - url: https://card.mcmaster.ca/latest/data
         changes_expected: true
@@ -143,6 +156,7 @@ databases:
   - id: antismash
     name: antiSMASH 8.0.4 databases
     module: Biosynthetic gene clusters
+    installed: 9.4 GB
     endpoints:
       - url: https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.hmm.gz
       - url: https://dl.secondarymetabolites.org/releases/clusterblast/clusterblast_4.0.tar.xz
@@ -160,6 +174,7 @@ databases:
   - id: genomad
     name: geNomad database
     module: Virus and plasmid detection
+    installed: 1.4 GB
     endpoints:
       # geNomad picks the database matching its own version from
       # https://portal.nersc.gov/genomad/__data__/releases.txt; this does the same
@@ -182,7 +197,7 @@ databases:
 
   - id: ncbi_datasets
     name: NCBI Datasets API
-    module: Custom host depletion
+    module: Custom host depletion (Deacon)
     endpoints:
       - url: https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000001405.40/dataset_report
         expect_text: GCF_000001405.40
