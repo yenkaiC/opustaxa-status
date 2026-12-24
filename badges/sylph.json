@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Sylph GTDB-R232 + taxonomy",
-  "message": "unreachable today",
-  "color": "orange"
+  "message": "offline",
+  "color": "red"
 }
