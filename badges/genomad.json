@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "geNomad database",
-  "message": "unreachable today",
-  "color": "orange"
+  "message": "online",
+  "color": "brightgreen"
 }

@@ -15,9 +15,9 @@ The tool versions table comes from OpusTaxa's own weekly version check, which
 opens its update issues in the OpusTaxa repo.
 
 <!-- STATUS:START -->
-_Last checked 2026-12-25 01:18 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
+_Last checked 2026-12-26 01:09 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
 
-**12 of 16 online**
+**13 of 16 online**
 
 | | Database | Used for | Download | Installed | Details |
 |---|---|---|---|---|---|
@@ -31,9 +31,9 @@ _Last checked 2026-12-25 01:18 UTC · runs daily · [run history](../../actions/
 | 🟢 | HUMAnN ChocoPhlAn | Functional profiling | — | 16 GB |  |
 | 🟢 | HUMAnN UniRef90 | Functional profiling | — | 34 GB |  |
 | 🟢 | HUMAnN utility mapping | Functional profiling | — | 2.6 GB |  |
-| 🟠 | CARD + WildCARD (latest) | Resistome (RGI) | — | 16 GB | card.mcmaster.ca/latest/data: HTTP 500<br>card.mcmaster.ca/latest/variants: HTTP 500 |
+| 🔴 | CARD + WildCARD (latest) | Resistome (RGI) | — | 16 GB | down since 2026-12-25<br>card.mcmaster.ca/latest/data: HTTP 500<br>card.mcmaster.ca/latest/variants: HTTP 500 |
 | 🟢 | antiSMASH 8.0.4 databases | Biosynthetic gene clusters | 1.1 GB | 9.4 GB |  |
-| 🟠 | geNomad database | Virus and plasmid detection | — | 1.4 GB | geNomad releases.txt: timed out after 30s |
+| 🟢 | geNomad database | Virus and plasmid detection | — | 1.4 GB |  |
 | 🟢 | ENA file report API | SRA download (validation) | — | — |  |
 | 🟢 | NCBI SRA (E-utilities) | SRA download | — | — |  |
 | 🟢 | NCBI Datasets API | Custom host depletion (Deacon) | — | — |  |

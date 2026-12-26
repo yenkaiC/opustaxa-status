@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "CARD + WildCARD (latest)",
-  "message": "unreachable today",
-  "color": "orange"
+  "message": "offline",
+  "color": "red"
 }
