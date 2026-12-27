@@ -15,7 +15,7 @@ The tool versions table comes from OpusTaxa's own weekly version check, which
 opens its update issues in the OpusTaxa repo.
 
 <!-- STATUS:START -->
-_Last checked 2026-12-26 01:09 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
+_Last checked 2026-12-27 00:43 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
 
 **13 of 16 online**
 
