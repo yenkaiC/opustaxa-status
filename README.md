@@ -1,7 +1,6 @@
 # OpusTaxa database status
 
 ![databases](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/yenkaiC/opustaxa-status/main/badges/overall.json)
-![tool versions](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/yenkaiC/opustaxa-status/main/versions/badge.json)
 
 This page shows whether the reference databases and services that
 [OpusTaxa](https://github.com/yenkaiC/OpusTaxa) downloads from are still up.
@@ -11,8 +10,6 @@ of every file only, so nothing large is downloaded.
 When a database is unreachable two days in a row it turns 🔴 and an issue is
 opened in this repo. The issue closes itself when the database comes back.
 
-The tool versions table comes from OpusTaxa's own weekly version check, which
-opens its update issues in the OpusTaxa repo.
 
 <!-- STATUS:START -->
 _Last checked 2026-12-27 00:43 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
