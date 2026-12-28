@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "Sylph UHGV (viral) + taxonomy",
-  "message": "offline",
-  "color": "red"
+  "message": "online",
+  "color": "brightgreen"
 }

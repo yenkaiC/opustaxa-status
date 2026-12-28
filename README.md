@@ -12,9 +12,9 @@ opened in this repo. The issue closes itself when the database comes back.
 
 
 <!-- STATUS:START -->
-_Last checked 2026-12-27 00:43 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
+_Last checked 2026-12-28 01:03 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
 
-**13 of 16 online**
+**15 of 16 online**
 
 | | Database | Used for | Download | Installed | Details |
 |---|---|---|---|---|---|
@@ -22,8 +22,8 @@ _Last checked 2026-12-27 00:43 UTC · runs daily · [run history](../../actions/
 | 🟢 | MetaPhlAn mpa_vJan25_CHOCOPhlAnSGB_202503 | Taxonomic profiling | 37.4 GB | 34 GB | ℹ️ newer release upstream: mpa_vJan26_CHOCOPhlAnSGB_202611 |
 | 🟢 | Kraken2 PlusPF-16 (2025-10-15) | Taxonomic profiling | 11.2 GB | 16 GB | ℹ️ newer release upstream: k2_pluspf_16_GB_20261022.tar.gz |
 | 🟢 | SingleM metapackage | Taxonomic profiling | 36.9 GB | 11 GB |  |
-| 🔴 | Sylph GTDB-R232 + taxonomy | Taxonomic profiling | 5.2 MB | 25 GB | down since 2026-12-23<br>faust.compbio.cs.cmu.edu/sylph-stuff/gtdb-r232-c200-dbv1.syldb: timed out after 30s |
-| 🔴 | Sylph UHGV (viral) + taxonomy | Taxonomic profiling | 4.0 MB | — | down since 2026-12-23<br>faust.compbio.cs.cmu.edu/sylph-stuff/uhgv_c100_dbv1.syldb: timed out after 30s |
+| 🟢 | Sylph GTDB-R232 + taxonomy | Taxonomic profiling | 24.1 GB | 25 GB |  |
+| 🟢 | Sylph UHGV (viral) + taxonomy | Taxonomic profiling | 419.5 MB | — |  |
 | 🟢 | Sylph strain (GTDB 99%) | Taxonomic profiling | 26.6 GB | 27 GB |  |
 | 🟢 | HUMAnN ChocoPhlAn | Functional profiling | — | 16 GB |  |
 | 🟢 | HUMAnN UniRef90 | Functional profiling | — | 34 GB |  |
