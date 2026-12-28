@@ -100,6 +100,7 @@ databases:
   - id: sylph_viral
     name: Sylph UHGV (viral) + taxonomy
     module: Taxonomic profiling
+    installed: 0.4 GB
     endpoints:
       - any_of:  # box.ywyu.net, then the Google Cloud mirror
           - "{sylph_viral_db_url}"

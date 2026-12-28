@@ -325,6 +325,7 @@ def check_database(db, settings, state, today):
     sizes = prev.setdefault("sizes", {})
     notes, problems, worst = [], [], GREEN
     total_size = 0
+    size_incomplete = False  # a file could not be reached, so its size is unknown
     checked_urls = []
 
     def worse(a, b):
@@ -343,6 +344,7 @@ def check_database(db, settings, state, today):
                 results.append(check_url(url, ep, settings, sizes, today, notes))
             up = [r for r in results if r[0] != RED]
             if not up:
+                size_incomplete = True
                 status = RED
                 reason = "all mirrors down: " + "; ".join(r[1] for r in results)
             elif len(up) < len(results):
@@ -357,6 +359,8 @@ def check_database(db, settings, state, today):
             checked_urls.append(url)
             status, reason, size = check_url(url, ep, settings, sizes, today, notes)
             total_size += size or 0
+            if status == RED:
+                size_incomplete = True
             if status != RED and ep.get("zenodo"):
                 z_status, z_reason = check_zenodo(ep["zenodo"], settings)
                 if z_status != GREEN:
@@ -401,7 +405,7 @@ def check_database(db, settings, state, today):
         "id": db["id"], "name": db["name"], "module": db.get("module", ""),
         "status": worst, "message": message,
         "problems": [r for _, r in problems], "notes": notes,
-        "latest": latest_note, "size": total_size or None,
+        "latest": latest_note, "size": None if size_incomplete else (total_size or None),
         "installed": db.get("installed"),
         "down_since": prev.get("down_since"), "last_ok": prev.get("last_ok"),
         "urls": checked_urls,
