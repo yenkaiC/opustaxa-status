@@ -76,12 +76,12 @@ databases:
   - id: singlem
     name: SingleM metapackage
     module: Taxonomic profiling
-    installed: 11 GB
+    installed: 9.7 GB
     endpoints:
-      - url: https://zenodo.org/records/{singlem_zenodo_record}/files/{singlem_metapackage}.tar.zst?download=1
+      - url: https://zenodo.org/records/{singlem_zenodo_record}/files/{singlem_metapackage}{singlem_archive_ext}?download=1
         zenodo:
           record: "{singlem_zenodo_record}"
-          file: "{singlem_metapackage}.tar.zst"
+          file: "{singlem_metapackage}{singlem_archive_ext}"
           md5: "{singlem_archive_md5}"
     latest:
       type: zenodo_latest
@@ -161,7 +161,7 @@ databases:
   - id: antismash
     name: antiSMASH 8.0.4 databases
     module: Biosynthetic gene clusters
-    installed: 9.4 GB
+    installed: 9.2 GB
     endpoints:
       - url: https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.hmm.gz
       - url: https://dl.secondarymetabolites.org/releases/clusterblast/clusterblast_4.0.tar.xz
