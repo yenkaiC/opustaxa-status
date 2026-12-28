@@ -92,14 +92,18 @@ databases:
     module: Taxonomic profiling
     installed: 25 GB
     endpoints:
-      - url: "{sylph_db_url}"
+      - any_of:  # box.ywyu.net, then the Google Cloud mirror
+          - "{sylph_db_url}"
+          - "{sylph_mirror_base}{sylph_db_name}"
       - url: https://zenodo.org/records/19646381/files/gtdb_r232_metadata.tsv.gz
 
   - id: sylph_viral
     name: Sylph UHGV (viral) + taxonomy
     module: Taxonomic profiling
     endpoints:
-      - url: "{sylph_viral_db_url}"
+      - any_of:  # box.ywyu.net, then the Google Cloud mirror
+          - "{sylph_viral_db_url}"
+          - "{sylph_mirror_base}{sylph_viral_db_name}"
       - url: https://zenodo.org/records/15670321/files/uhgv_default_metadata.tsv.gz
 
   - id: sylph_strain
