@@ -14,7 +14,7 @@
 #                                a size change is noted, not flagged amber
 #
 # `installed:` is the size on disk after OpusTaxa has unpacked and indexed the
-# download (du -sh on a working copy). The download size is measured live.
+# download (du -sh on a working copy). It is shown in the status table.
 #
 # Optional `latest:` on a database reports when upstream has a newer release
 # than the one OpusTaxa pins. It never turns the light red.

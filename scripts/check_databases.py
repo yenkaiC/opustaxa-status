@@ -487,7 +487,7 @@ def render_table(results, unmonitored, now, versions):
              f"[run history](../../actions/workflows/check-databases.yml)_", ""]
     up = sum(r["status"] == GREEN for r in results)
     lines += [f"**{up} of {len(results)} online**", "",
-              "| | Database | Used for | Download | Installed | Details |", "|---|---|---|---|---|---|"]
+              "| | Database | Used for | Installed | Details |", "|---|---|---|---|---|"]
     for r in results:
         details = []
         if r["status"] == RED and r["down_since"]:
@@ -497,11 +497,9 @@ def render_table(results, unmonitored, now, versions):
             details.append("ℹ️ " + r["latest"])
         details += ["ℹ️ " + n for n in r["notes"] if "new upstream release" in n]
         cell = "<br>".join(escape(d) for d in details) or ""
-        download = human(r["size"]) if r["size"] and r["size"] > 1_000_000 else "—"
         lines.append(f"| {EMOJI[r['status']]} | {escape(r['name'])} | {escape(r['module'])} "
-                     f"| {download} | {r.get('installed') or '—'} | {cell} |")
-    lines += ["", "Download is the compressed size the server reports today; Installed is "
-              "the size on disk after unpacking and indexing.", "",
+                     f"| {r.get('installed') or '—'} | {cell} |")
+    lines += ["", "Installed is the size on disk after OpusTaxa has unpacked and indexed the download.", "",
               "🟢 online · 🟠 unreachable today, a mirror down, or the file changed upstream · "
               "🔴 offline two days running, or the md5 no longer matches"]
     if versions:
