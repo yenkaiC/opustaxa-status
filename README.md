@@ -12,30 +12,30 @@ opened in this repo. The issue closes itself when the database comes back.
 
 
 <!-- STATUS:START -->
-_Last checked 2026-12-28 01:03 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
+_Last checked 2026-12-29 03:41 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
 
 **15 of 16 online**
 
-| | Database | Used for | Download | Installed | Details |
-|---|---|---|---|---|---|
-| 🟢 | NoHuman HPRC.r2 | Host removal | 4.4 GB | 5.9 GB |  |
-| 🟢 | MetaPhlAn mpa_vJan25_CHOCOPhlAnSGB_202503 | Taxonomic profiling | 37.4 GB | 34 GB | ℹ️ newer release upstream: mpa_vJan26_CHOCOPhlAnSGB_202611 |
-| 🟢 | Kraken2 PlusPF-16 (2025-10-15) | Taxonomic profiling | 11.2 GB | 16 GB | ℹ️ newer release upstream: k2_pluspf_16_GB_20261022.tar.gz |
-| 🟢 | SingleM metapackage | Taxonomic profiling | 36.9 GB | 11 GB |  |
-| 🟢 | Sylph GTDB-R232 + taxonomy | Taxonomic profiling | 24.1 GB | 25 GB |  |
-| 🟢 | Sylph UHGV (viral) + taxonomy | Taxonomic profiling | 419.5 MB | — |  |
-| 🟢 | Sylph strain (GTDB 99%) | Taxonomic profiling | 26.6 GB | 27 GB |  |
-| 🟢 | HUMAnN ChocoPhlAn | Functional profiling | — | 16 GB |  |
-| 🟢 | HUMAnN UniRef90 | Functional profiling | — | 34 GB |  |
-| 🟢 | HUMAnN utility mapping | Functional profiling | — | 2.6 GB |  |
-| 🔴 | CARD + WildCARD (latest) | Resistome (RGI) | — | 16 GB | down since 2026-12-25<br>card.mcmaster.ca/latest/data: HTTP 500<br>card.mcmaster.ca/latest/variants: HTTP 500 |
-| 🟢 | antiSMASH 8.0.4 databases | Biosynthetic gene clusters | 1.1 GB | 9.4 GB |  |
-| 🟢 | geNomad database | Virus and plasmid detection | — | 1.4 GB |  |
-| 🟢 | ENA file report API | SRA download (validation) | — | — |  |
-| 🟢 | NCBI SRA (E-utilities) | SRA download | — | — |  |
-| 🟢 | NCBI Datasets API | Custom host depletion (Deacon) | — | — |  |
+| | Database | Used for | Installed | Details |
+|---|---|---|---|---|
+| 🟢 | NoHuman HPRC.r2 | Host removal | 5.9 GB |  |
+| 🟢 | MetaPhlAn mpa_vJan25_CHOCOPhlAnSGB_202503 | Taxonomic profiling | 34 GB | ℹ️ newer release upstream: mpa_vJan26_CHOCOPhlAnSGB_202611 |
+| 🟢 | Kraken2 PlusPF-16 (2025-10-15) | Taxonomic profiling | 16 GB | ℹ️ newer release upstream: k2_pluspf_16_GB_20261022.tar.gz |
+| 🟢 | SingleM metapackage | Taxonomic profiling | 9.7 GB | ℹ️ newer release on Zenodo: record 24069031 7.5.1 |
+| 🟢 | Sylph GTDB-R232 + taxonomy | Taxonomic profiling | 25 GB |  |
+| 🟢 | Sylph UHGV (viral) + taxonomy | Taxonomic profiling | 0.4 GB |  |
+| 🟢 | Sylph strain (GTDB 99%) | Taxonomic profiling | 27 GB |  |
+| 🟢 | HUMAnN ChocoPhlAn | Functional profiling | 16 GB |  |
+| 🟢 | HUMAnN UniRef90 | Functional profiling | 34 GB |  |
+| 🟢 | HUMAnN utility mapping | Functional profiling | 2.6 GB |  |
+| 🟢 | CARD + WildCARD (latest) | Resistome (RGI) | 16 GB |  |
+| 🟢 | antiSMASH 8.0.4 databases | Biosynthetic gene clusters | 9.2 GB |  |
+| 🟠 | geNomad database | Virus and plasmid detection | 1.4 GB | geNomad releases.txt: timed out after 30s |
+| 🟢 | ENA file report API | SRA download (validation) | — |  |
+| 🟢 | NCBI SRA (E-utilities) | SRA download | — |  |
+| 🟢 | NCBI Datasets API | Custom host depletion (Deacon) | — |  |
 
-Download is the compressed size the server reports today; Installed is the size on disk after unpacking and indexing.
+Installed is the size on disk after OpusTaxa has unpacked and indexed the download.
 
 🟢 online · 🟠 unreachable today, a mirror down, or the file changed upstream · 🔴 offline two days running, or the md5 no longer matches
 <!-- STATUS:END -->

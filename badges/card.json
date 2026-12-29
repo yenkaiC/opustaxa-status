@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "CARD + WildCARD (latest)",
-  "message": "offline",
-  "color": "red"
+  "message": "online",
+  "color": "brightgreen"
 }
