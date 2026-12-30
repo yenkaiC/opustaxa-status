@@ -12,7 +12,7 @@ opened in this repo. The issue closes itself when the database comes back.
 
 
 <!-- STATUS:START -->
-_Last checked 2026-12-29 03:41 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
+_Last checked 2026-12-30 01:52 UTC · runs daily · [run history](../../actions/workflows/check-databases.yml)_
 
 **15 of 16 online**
 
@@ -29,8 +29,8 @@ _Last checked 2026-12-29 03:41 UTC · runs daily · [run history](../../actions/
 | 🟢 | HUMAnN UniRef90 | Functional profiling | 34 GB |  |
 | 🟢 | HUMAnN utility mapping | Functional profiling | 2.6 GB |  |
 | 🟢 | CARD + WildCARD (latest) | Resistome (RGI) | 16 GB |  |
-| 🟢 | antiSMASH 8.0.4 databases | Biosynthetic gene clusters | 9.2 GB |  |
-| 🟠 | geNomad database | Virus and plasmid detection | 1.4 GB | geNomad releases.txt: timed out after 30s |
+| 🟠 | antiSMASH 8.0.4 databases | Biosynthetic gene clusters | 9.2 GB | ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam35.0/Pfam-A.hmm.gz: could not connect |
+| 🟢 | geNomad database | Virus and plasmid detection | 1.4 GB |  |
 | 🟢 | ENA file report API | SRA download (validation) | — |  |
 | 🟢 | NCBI SRA (E-utilities) | SRA download | — |  |
 | 🟢 | NCBI Datasets API | Custom host depletion (Deacon) | — |  |
