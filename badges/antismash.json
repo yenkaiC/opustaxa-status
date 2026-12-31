@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "antiSMASH 8.0.4 databases",
-  "message": "unreachable today",
-  "color": "orange"
+  "message": "online",
+  "color": "brightgreen"
 }
