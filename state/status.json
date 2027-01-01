@@ -1,6 +1,8 @@
 {
   "antismash": {
-    "fail_days": 0,
+    "down_since": "2027-01-01",
+    "fail_days": 1,
+    "last_fail_date": "2027-01-01",
     "last_ok": "2026-12-31",
     "sizes": {
       "https://dl.secondarymetabolites.org/releases/clusterblast/clusterblast_4.0.tar.xz": {
@@ -43,7 +45,7 @@
   },
   "card": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://card.mcmaster.ca/latest/data": {
         "size": 4366637
@@ -55,7 +57,7 @@
   },
   "ena": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR15852922&result=read_run&fields=run_accession,fastq_ftp": {
         "size": 186
@@ -64,27 +66,27 @@
   },
   "genomad": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "humann_chocophlan": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "humann_uniref": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "humann_utility": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "kraken2": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://genome-idx.s3.amazonaws.com/kraken/k2_pluspf_16_GB_20251015.tar.gz": {
         "size": 11983716177
@@ -93,7 +95,7 @@
   },
   "metaphlan": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "http://cmprod1.cibio.unitn.it/biobakery4/metaphlan_databases/bowtie2_indexes/mpa_vJan25_CHOCOPhlAnSGB_202503_bt2.md5": {
         "size": 74
@@ -111,17 +113,17 @@
   },
   "ncbi_datasets": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "ncbi_sra": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {}
   },
   "nohuman": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://ndownloader.figshare.com/files/59658306": {
         "size": 4741038841
@@ -130,7 +132,7 @@
   },
   "singlem": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://zenodo.org/records/20150069/files/S6.5.0.GTDB_r232.metapackage_20260319.smpkg.zb.tar.gz?download=1": {
         "size": 2178636464
@@ -142,7 +144,7 @@
   },
   "sylph": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://box.ywyu.net/sylph-stuff/gtdb-r232-c200-dbv1.syldb": {
         "size": 25872594195
@@ -157,7 +159,7 @@
   },
   "sylph_strain": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://zenodo.org/records/21796878/files/gtdb_ordered_99.syldb?download=1": {
         "size": 28578839274
@@ -169,7 +171,7 @@
   },
   "sylph_viral": {
     "fail_days": 0,
-    "last_ok": "2026-12-31",
+    "last_ok": "2027-01-01",
     "sizes": {
       "https://box.ywyu.net/sylph-stuff/uhgv_c100_dbv1.syldb": {
         "size": 435767920
